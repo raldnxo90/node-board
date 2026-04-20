@@ -33,4 +33,4 @@ app.use(express.urlencoded({extended : true}));
 
 #3 app.js에 userRouter import 및 등록
 const userRouter = require('./routes/userRouter');
-app.use('/user', userRouter);
+app.use('/user', userRouter); 
