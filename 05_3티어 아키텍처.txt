@@ -1,0 +1,46 @@
+# 컨트롤러: 클라이언트의 요청을 처리하고, 적절한 응답을 반환
+
+# 서비스: 비즈니스 로직을 처리하는 역할
+- 비즈니스 로직: DB와 상호작용해서 데이터 처리, 외부 API 연동, 복잡한 계산 등
+
+-- 회원가입 페이지 --
+#1 userRouter의 기능 분리
+라우터는 오직 사용자의 요청만 매핑하는 역할로 기능 축소
+userController를 생성 후 
+    const userController = require('../controllers/userController');
+    //회원가입 페이지
+    router.get('/join', userController.getJoin);
+
+#2 userController
+//# 회원 가입 페이지
+const getJoin = (req, res) => {
+    res.render('user/join');
+};
+
+-- 회원가입 처리 --
+#1 userRouter
+router.post('/join', userController.postJoin);
+
+#2 userController
+const postJoin = async (req, res) => {
+    const { email, password, name, address } = req.body;
+    await userService.createUser({email, password, name, address});
+    //회원가입 비즈니스 로직은(DB 처리) userService에게 위임
+    res.redirect('/');
+    //DB에 회원이 저장되면 메인페이지로 리다이렉트
+}
+
+#3 userService
+const User = require('../models/User');
+
+async function createUser({ email, password, name, address }) {
+    //회원 객체 생성
+    const newUser = new User({
+        email,
+        password,
+        name,
+        address
+    });
+    //DB 저장
+    await newUser.save();
+}
